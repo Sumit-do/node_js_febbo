@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DP Optimization: Matrix Exponentiation</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--primary:#00ffcc;--bg-panel:rgba(15,15,20,0.85);--border-panel:rgba(255,255,255,0.1);}
+body{margin:0;font-family:'Segoe UI',system-ui,sans-serif;color:white;background-color:#0a0a0a;background-image:url('https://images.unsplash.com/photo-1632516643720-e7f0d0e04918?q=80&w=2000&auto=format&fit=crop');background-size:cover;background-position:center;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:2rem;}
+.container{display:flex;flex-wrap:wrap;gap:2rem;width:90%;max-width:1200px;}
+.panel{flex:1;min-width:300px;background:var(--bg-panel);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--border-panel);border-radius:16px;padding:2rem;box-shadow:0 8px 32px 0 rgba(0,0,0,0.5);}
+h1,h2,h3{margin-top:0;color:var(--primary);text-transform:uppercase;letter-spacing:1px;}
+h1{font-size:1.5rem;}h2{font-size:1.3rem;}h3{font-size:1.1rem;}
+.input-group{display:flex;flex-direction:column;gap:1rem;margin-bottom:1.5rem;}
+input{background:rgba(255,255,255,0.05);border:1px solid var(--border-panel);color:white;padding:1rem;border-radius:8px;font-size:1.2rem;outline:none;transition:border-color 0.3s ease;}
+input:focus{border-color:var(--primary);}
+button{background:var(--primary);color:black;border:none;padding:1rem;border-radius:8px;font-size:1.1rem;font-weight:bold;cursor:pointer;transition:transform 0.2s ease,box-shadow 0.2s ease;}
+button:hover{transform:translateY(-2px);box-shadow:0 4px 15px rgba(0,255,204,0.4);}
+#show{background:rgba(0,0,0,0.5);padding:1rem;border-radius:8px;font-family:monospace;font-size:1.1rem;word-wrap:break-word;min-height:24px;}
+.chart-container{position:relative;height:250px;width:100%;margin-bottom:1rem;}
+.stats-box{background:rgba(255,255,255,0.05);padding:1rem;border-radius:8px;border:1px solid var(--border-panel);}
+.stats-box p{margin:0.5rem 0;font-family:monospace;font-size:0.95rem;}
+.c-red{color:#ff4444;}.c-yellow{color:#ffeb3b;}.c-green{color:#00ffcc;}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="panel">
+<h1>Matrix Power Calculator</h1>
+<p>Calculates Nth term using O(log n) matrix exponentiation.</p>
+<div class="input-group">
+<input type="number" id="num" placeholder="Enter value for x" min="0">
+<button onclick="calculate()">Calculate</button>
+</div>
+<h3>Result:</h3>
+<div id="show">Waiting for input...</div>
+</div>
+<div class="panel">
+<h2>Time Complexity Analysis (X up to 1,000)</h2>
+<div class="chart-container">
+<canvas id="complexityChart"></canvas>
+</div>
+<div class="stats-box">
+<h3>Exec Time for N = 10⁶ @ 10⁸ ops/sec</h3>
+<p class="c-red"><b>Naive O(2^x):</b> ~ 10³⁰¹⁰²² years (Infinity)</p>
+<p class="c-yellow"><b>Iterative DP O(x):</b> 0.01 seconds</p>
+<p class="c-green"><b>Matrix Exp O(log x):</b> 0.0000002 seconds</p>
+</div>
+</div>
+</div>
+<script>
+async function calculate(){
+let x=document.getElementById("num").value;
+if(!x)return;
+document.getElementById("show").innerHTML="Calculating...";
+try{
+const response=await fetch(`/calculate?x=${x}`);
+const object=await response.json();
+document.getElementById("show").innerHTML=object.result;
+}catch(error){
+document.getElementById("show").innerHTML="Error connecting to server.";
+}
+}
+const labels=[];
+const dataLogX=[];
+const dataX=[];
+const data2X=[];
+for(let i=1;i<=1000;i+=10){
+labels.push(i);
+dataLogX.push(Math.max(1,Math.log2(i))); 
+dataX.push(i);
+data2X.push(i>20?10000:Math.pow(2,i)); 
+}
+const ctx=document.getElementById('complexityChart').getContext('2d');
+new Chart(ctx,{
+type:'line',
+data:{
+labels:labels,
+datasets:[
+{label:'O(2^x)',data:data2X,borderColor:'#ff4444',backgroundColor:'rgba(255, 68, 68, 0.1)',borderWidth:2,pointRadius:0},
+{label:'O(x)',data:dataX,borderColor:'#ffeb3b',backgroundColor:'rgba(255, 235, 59, 0.1)',borderWidth:2,pointRadius:0},
+{label:'O(log x)',data:dataLogX,borderColor:'#00ffcc',backgroundColor:'rgba(0, 255, 204, 0.1)',borderWidth:3,pointRadius:0}
+]
+},
+options:{
+responsive:true,
+maintainAspectRatio:false,
+color:'white',
+scales:{
+x:{grid:{color:'rgba(255, 255, 255, 0.1)'},title:{display:true,text:'Input Size (x)',color:'white'}},
+y:{type:'logarithmic',max:5000,min:1,grid:{color:'rgba(255, 255, 255, 0.1)'},title:{display:true,text:'Relative Operations',color:'white'},ticks:{display:false}}
+},
+plugins:{legend:{labels:{color:'white'}}}
+}
+});
+</script>
+</body>
+</html>
