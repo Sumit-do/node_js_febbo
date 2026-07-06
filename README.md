@@ -13,6 +13,30 @@
 
 </div>
 
+## 📸 Demo
+
+<div align="center">
+
+| Idle State | `x = 1,000,000,000,000` |
+|---|---|
+| ![Matrix Power Calculator — idle](assets/ui-empty.png) | ![Matrix Power Calculator — result](assets/ui-result.png) |
+
+</div>
+
+The dashboard pairs the calculator with a **live time-complexity visualizer**, plotting `O(2^x)`, `O(x)`, and `O(log x)` side-by-side so the payoff of matrix exponentiation is visible, not just theoretical. It even ballparks real execution time at `10⁸` ops/sec:
+
+| Approach | Est. time for `n = 10⁶` |
+|---|---|
+| Naive `O(2^x)` | ~10³⁰¹⁰²² years (never finishes) |
+| Iterative DP `O(x)` | ~0.01 seconds |
+| **Matrix Exponentiation `O(log x)`** | **~0.0000002 seconds** |
+
+Note the query above — `x = 1,000,000,000,000` (10¹²) resolves **instantly**, returning `730695249` (the result mod `1,000,000,007`).
+
+<div align="center">
+
+</div>
+
 ---
 
 ## 🚀 Why This Exists
@@ -20,9 +44,9 @@
 The naive Fibonacci recurrence is `O(n)` — fine for small inputs, hopeless for large ones. This project replaces that with a closed-form **matrix power trick**, so the *n*-th Fibonacci number (mod `1e9+7`) is computed in **`O(log n)`** time, regardless of how astronomically large `n` gets.
 
 ```
-fib(1)          →  instant
-fib(1,000)      →  instant
-fib(1,000,000)  →  instant  (naive recursion would never finish)
+fib(1)                    →  instant
+fib(1,000)                →  instant
+fib(1,000,000,000,000)    →  instant  (naive recursion would never finish)
 ```
 
 ## 🧠 The Algorithm
@@ -30,11 +54,11 @@ fib(1,000,000)  →  instant  (naive recursion would never finish)
 Fibonacci numbers satisfy the identity:
 
 ```
-| F(n+1)  F(n)   |   =   | 1  1 | ^ n
-| F(n)    F(n-1) |       | 1  0 |
+| F(n)    F(n-1) |   =   | 1  1 | ^ (n-1)
+| F(n-1)  F(n-2) |       | 1  0 |
 ```
 
-So finding `F(n)` reduces to **raising a 2×2 matrix to the power `n`**. Instead of multiplying the matrix `n` times, this project uses **binary exponentiation** (a.k.a. exponentiation by squaring) to do it in `log₂(n)` multiplications:
+So `F(n)` is simply the **top-left entry** of `M^(n-1)`, where `M = [[1,1],[1,0]]`. That's exactly what the code does — `power(M, x - 1)` followed by reading `P[0][0]`. Finding `F(n)` therefore reduces to **raising a 2×2 matrix to the power `n-1`**. Instead of multiplying the matrix `n-1` times, this project uses **binary exponentiation** (a.k.a. exponentiation by squaring) to do it in `log₂(n)` multiplications:
 
 ```
 power(M, n):
@@ -60,7 +84,10 @@ power(M, n):
 ## 🛠️ Tech Stack
 
 - **Backend:** Node.js + Express — a single lightweight route exposing the algorithm
-- **Frontend:** Static HTML served directly from Express (`frontend/public`)
+- **Frontend:** Static HTML/CSS/JS dashboard served directly from Express (`frontend/public`), featuring:
+  - A calculator panel that calls `/calculate` and renders the result
+  - A live complexity-comparison chart (`O(2^x)` vs `O(x)` vs `O(log x)`)
+  - Precomputed real-world execution-time estimates for each approach
 - **Core Engine:** Hand-written matrix multiplication + binary exponentiation over `BigInt`
 
 ## 📁 Project Structure
